@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Quantidade: <input type="text" name="quantidade"><br>
     <input type="submit" value="Enviar Pedido">
 </form>
--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 REMOVER_PRODUTO.PHP - REMOVE UM PRODUTO
 ?php
@@ -104,4 +104,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ID do Produto: <input type="text" name="id"><br>
     <input type="submit" value="Remover">
 </form>
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+EDITAR_PRODUTO.PHP - EDITA UM PRODUTO
+<?php
+$id = $_GET['id'] ?? null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $dados = [
+        'nome' => $_POST['nome'],
+        'descricao' => $_POST['descricao'],
+        'preco' => floatval($_POST['preco'])
+    ];
+    $options = [
+        'http' => [
+            'header'  => "Content-type: application/json",
+            'method'  => 'PUT',
+            'content' => json_encode($dados)
+        ]
+    ];
+    $context = stream_context_create($options);
+    $url = "http://localhost:5000/produtos/$id";
+    $result = file_get_contents($url, false, $context);
+    echo "<p>Produto atualizado com sucesso!</p>";
+}
+
+// Para pré-carregar os dados do produto
+if ($id) {
+    $produto_json = file_get_contents("http://localhost:5000/produtos");
+    $produtos = json_decode($produto_json, true);
+    foreach ($produtos as $p) {
+        if ($p[0] == $id) {
+            $produto = $p;
+            break;
+        }
+    }
+}
+?>
+
+<h2>Editar Produto</h2>
+<form method="post">
+    Nome: <input type="text" name="nome" value="<?= $produto[1] ?? '' ?>"><br>
+    Descrição: <input type="text" name="descricao" value="<?= $produto[2] ?? '' ?>"><br>
+    Preço: <input type="text" name="preco" value="<?= $produto[3] ?? '' ?>"><br>
+    <input type="submit" value="Atualizar">
+</form>
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+VER_PRODUTO.PHP - VER UM PRODUTO
+<?php
+$id = $_GET['id'] ?? null;
+$produto = null;
+
+if ($id) {
+    $json = file_get_contents("http://localhost:5000/produtos");
+    $produtos = json_decode($json, true);
+    foreach ($produtos as $p) {
+        if ($p[0] == $id) {
+            $produto = $p;
+            break;
+        }
+    }
+}
+?>
+
+<h2>Detalhes do Produto</h2>
+
+<?php if ($produto): ?>
+    <p><strong>ID:</strong> <?= $produto[0] ?></p>
+    <p><strong>Nome:</strong> <?= $produto[1] ?></p>
+    <p><strong>Descrição:</strong> <?= $produto[2] ?></p>
+    <p><strong>Preço:</strong> R$ <?= number_format($produto[3], 2, ',', '.') ?></p>
+<?php else: ?>
+    <p>Produto não encontrado.</p>
+<?php endif; ?>
