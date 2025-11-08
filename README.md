@@ -79,3 +79,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Quantidade: <input type="text" name="quantidade"><br>
     <input type="submit" value="Enviar Pedido">
 </form>
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+REMOVER_PRODUTO.PHP - REMOVE UM PRODUTO
+?php
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = $_POST['id'];
+
+    $options = [
+        'http' => [
+            'method' => 'DELETE'
+        ]
+    ];
+    $context = stream_context_create($options);
+    $url = "http://localhost:5000/produtos/$id";
+    $result = file_get_contents($url, false, $context);
+
+    echo "<p>Produto removido com sucesso!</p>";
+}
+?>
+
+<h2>Remover Produto</h2>
+<form method="post">
+    ID do Produto: <input type="text" name="id"><br>
+    <input type="submit" value="Remover">
+</form>
+
